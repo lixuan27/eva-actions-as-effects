@@ -1,6 +1,6 @@
 # Actions as Effects: Learning World-Centric Representations for Robot Control
 
-**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-30.
+**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-30 (rev 2: full LIBERO-Plus sweep, pretraining-corpus expansion).
 
 Raw robot actions (joint / end-effector deltas) are embodiment-specific and correlate only weakly with what actually changes in the image. EVA replaces them as the interface between policy, world model, and outcome evaluation: alongside each 16-step action chunk, the policy jointly predicts the **visual effect** of that chunk — the future 2D trajectories of 7 gripper keypoints plus a 5×5 scene grid, in both agent and wrist views. A candidate-generation loop then turns this into control: sample K paired {action, effect} candidates with temperature-scaled noise, roll each effect forward with an effect-conditioned video world model (Cosmos-Predict2.5-2B), score the imagined futures with a task-progress critic (RoboReward-8B, LoRA-adapted), and execute the best candidate.
 
@@ -20,7 +20,7 @@ flowchart LR
 |---|---|---|
 | LIBERO Standard (4 suites, 50 trials/task) | H16 fine-tune (baseline arm) | spatial 98.4 / object 99.0 / goal 98.0 / long 96.8 → **avg 98.05** |
 | LIBERO Standard | EVA-Policy v1 (no pretraining yet) | 97.6 / 98.6 / 94.6 / 94.4 → avg 96.3 |
-| LIBERO-Plus, full 8,429-task 6-axis sweep | H16 baseline arm | **overall 80.6%** — light 95.5 / background 92.9 / layout 85.6 / language 85.5 / robot 76.6 / camera 55.8 |
+| LIBERO-Plus, full 8,429-task 6-axis sweep | H16 baseline arm | **overall 80.6%** — light 95.5 / background 92.9 / layout 85.6 / language 85.5 / robot 76.6 / camera 55.8 (7th axis "noise" queued after dependency repair) |
 | LIBERO-PRO (10 trials/task) | H16 baseline arm | 71.2% over first 29/143 suites (sweep in progress) |
 | Effect prediction quality (N=500) | EVA-Policy v1 | **ADE 7.02 px** @256² vs. copy-first 16.53 / mean-disp 16.31 / mean-abs 24.98 floors |
 | Outcome critic (val 174 pairs) | RoboReward-8B + LoRA | success clips 4.95/5, mismatched instruction 1.16/5, strictly monotone over truncation levels |
@@ -69,11 +69,25 @@ Calibrated camera projection of the Franka gripper onto real videos (external + 
 |---|---|
 | ![](assets/egodex_hands_1.png) | ![](assets/egodex_hands_2.png) |
 
-### CALVIN ABC→D evaluation stack (smoke test)
+### Scene-grid effect labels for pretraining — RoboSet & DROID
 
-| Static camera | Gripper camera |
+CoTracker3 scene-grid tracks over real kitchen teleop (RoboSet, top + wrist cameras; the corpus ships duplicated trials in its 10-trial files — our pipeline content-deduplicates them) and over DROID wrist streams (stride-4 anchors, 2.17M windows in production):
+
+| RoboSet top camera | RoboSet wrist camera |
 |---|---|
-| ![](assets/calvin_static.png) | ![](assets/calvin_gripper.png) |
+| ![](assets/roboset_grid_agent.png) | ![](assets/roboset_grid_wrist.png) |
+
+| DROID wrist grid (AUTOLab) | DROID wrist grid (IRIS) |
+|---|---|
+| ![](assets/droid_grid_wrist_1.png) | ![](assets/droid_grid_wrist_2.png) |
+
+### CALVIN ABC→D evaluation stack
+
+Left/middle: calvin_env render smoke (scene D). Right: a decoded frame from the ABC training mirror — orientation/color conventions verified against the renderer, and the gripper open/close semantics of the action stream pinned by a 58:0 self-consistency vote before any training run.
+
+| Static camera | Gripper camera | Training-data frame (scene ABC) |
+|---|---|---|
+| ![](assets/calvin_static.png) | ![](assets/calvin_gripper.png) | ![](assets/calvin_rlds_frame.png) |
 
 ## More
 
