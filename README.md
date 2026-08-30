@@ -93,4 +93,4 @@ Left/middle: calvin_env render smoke (scene D). Right: a decoded frame from the 
 
 ## More
 
-Full interim report (Chinese): [docs/STAGE_REPORT_2026-08-30.md](docs/STAGE_REPORT_2026-08-30.md)
+Interim reports (Chinese): [morning](docs/STAGE_REPORT_2026-08-30.md) · [afternoon — attribution & data discovery](docs/STAGE_REPORT_2026-08-30_pm.md)
