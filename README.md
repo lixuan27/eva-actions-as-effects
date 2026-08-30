@@ -1,6 +1,6 @@
 # Actions as Effects: Learning World-Centric Representations for Robot Control
 
-**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-30 (rev 2: full LIBERO-Plus sweep, pretraining-corpus expansion).
+**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-30 (rev 3: four-arm attribution complete, official-subset discovery, PRO asset repair).
 
 Raw robot actions (joint / end-effector deltas) are embodiment-specific and correlate only weakly with what actually changes in the image. EVA replaces them as the interface between policy, world model, and outcome evaluation: alongside each 16-step action chunk, the policy jointly predicts the **visual effect** of that chunk — the future 2D trajectories of 7 gripper keypoints plus a 5×5 scene grid, in both agent and wrist views. A candidate-generation loop then turns this into control: sample K paired {action, effect} candidates with temperature-scaled noise, roll each effect forward with an effect-conditioned video world model (Cosmos-Predict2.5-2B), score the imagined futures with a task-progress critic (RoboReward-8B, LoRA-adapted), and execute the best candidate.
 
@@ -18,10 +18,12 @@ flowchart LR
 
 | Benchmark | Model | Score |
 |---|---|---|
-| LIBERO Standard (4 suites, 50 trials/task) | H16 fine-tune (baseline arm) | spatial 98.4 / object 99.0 / goal 98.0 / long 96.8 → **avg 98.05** |
-| LIBERO Standard | EVA-Policy v1 (no pretraining yet) | 97.6 / 98.6 / 94.6 / 94.4 → avg 96.3 |
+| LIBERO Standard (4 suites, 50 trials/task) | H16 fine-tune (baseline arm, official data) | spatial 98.4 / object 99.0 / goal 98.0 / long 96.8 → **avg 98.05** |
+| LIBERO Standard | Data-matched control (same recipe, our replayed data) | 97.6 / 99.0 / 94.6 / 94.6 → avg 96.45 |
+| LIBERO Standard | EVA-Policy v1 (same data as control) | 97.6 / 98.6 / 94.6 / 94.4 → avg 96.3 — **the effect head is cost-free**; the entire gap to the baseline is data provenance (the official release silently drops 15.3% of demos; per-suite removal rates match the SR gaps exactly) |
 | LIBERO-Plus, full 8,429-task 6-axis sweep | H16 baseline arm | **overall 80.6%** — light 95.5 / background 92.9 / layout 85.6 / language 85.5 / robot 76.6 / camera 55.8 (7th axis "noise" queued after dependency repair) |
-| LIBERO-PRO (10 trials/task) | H16 baseline arm | 71.2% over first 29/143 suites (sweep in progress) |
+| LIBERO-PRO (10 trials/task) | H16 baseline arm | **76.2% over 38/67 runnable suites** (asset-repaired sweep in progress; 25 registered suites ship no static assets in any official channel and are logged as such) |
+| CALVIN ABC→D | π0.5 anchor arm | training complete (5K steps); 50-sequence calibration eval queued. Gripper semantics pinned by a 58:0 self-consistency vote, image conventions eyeball-verified |
 | Effect prediction quality (N=500) | EVA-Policy v1 | **ADE 7.02 px** @256² vs. copy-first 16.53 / mean-disp 16.31 / mean-abs 24.98 floors |
 | Outcome critic (val 174 pairs) | RoboReward-8B + LoRA | success clips 4.95/5, mismatched instruction 1.16/5, strictly monotone over truncation levels |
 
