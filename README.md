@@ -1,6 +1,6 @@
 # Actions as Effects: Learning World-Centric Representations for Robot Control
 
-**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-30 (rev 3: four-arm attribution complete, official-subset discovery, PRO asset repair).
+**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-31 (rev 4: world-model head-to-head reproduced — effect conditioning beats action conditioning on all three metrics; effect-CFG sweep; CALVIN full protocol).
 
 Raw robot actions (joint / end-effector deltas) are embodiment-specific and correlate only weakly with what actually changes in the image. EVA replaces them as the interface between policy, world model, and outcome evaluation: alongside each 16-step action chunk, the policy jointly predicts the **visual effect** of that chunk — the future 2D trajectories of 7 gripper keypoints plus a 5×5 scene grid, in both agent and wrist views. A candidate-generation loop then turns this into control: sample K paired {action, effect} candidates with temperature-scaled noise, roll each effect forward with an effect-conditioned video world model (Cosmos-Predict2.5-2B), score the imagined futures with a task-progress critic (RoboReward-8B, LoRA-adapted), and execute the best candidate.
 
@@ -22,8 +22,11 @@ flowchart LR
 | LIBERO Standard | Data-matched control (same recipe, our replayed data) | 97.6 / 99.0 / 94.6 / 94.6 → avg 96.45 |
 | LIBERO Standard | EVA-Policy v1 (same data as control) | 97.6 / 98.6 / 94.6 / 94.4 → avg 96.3 — **the effect head is cost-free**; the entire gap to the baseline is data provenance (the official release silently drops 15.3% of demos; per-suite removal rates match the SR gaps exactly) |
 | LIBERO-Plus, full 8,429-task 6-axis sweep | H16 baseline arm | **overall 80.6%** — light 95.5 / background 92.9 / layout 85.6 / language 85.5 / robot 76.6 / camera 55.8 (7th axis "noise" queued after dependency repair) |
-| LIBERO-PRO (10 trials/task) | H16 baseline arm | **76.2% over 38/67 runnable suites** (asset-repaired sweep in progress; 25 registered suites ship no static assets in any official channel and are logged as such) |
-| CALVIN ABC→D | π0.5 anchor arm | training complete (5K steps); 50-sequence calibration eval queued. Gripper semantics pinned by a 58:0 self-consistency vote, image conventions eyeball-verified |
+| LIBERO-PRO (10 trials/task) | H16 baseline arm | **78.8% over all 49 runnable suites** (asset-repaired; the one excluded suite hits an upstream bddl bug, logged) |
+| CALVIN ABC→D, official 1000-sequence protocol | π0.5 anchor arm | **Avg. Len 3.51** (chain SR 90.5/79.6/69.1/60.0/51.8) |
+| **World-model video prediction** (200 held-out clips) | **EWM (effect-conditioned), CFG w=1.5** | **PSNR 30.36 / SSIM 0.9496 / LPIPS 0.0201** |
+| same protocol | AWM (action-conditioned control) | 29.55 / 0.9428 / 0.0212 — **effect conditioning wins on all three metrics**, reproducing the original claim on a fully modern stack |
+| same protocol | EWM unconditional (w=0) | 22.41 — conditioning contributes +7.8 dB; the CFG sweep is a textbook inverted U peaking at w=1.5 |
 | Effect prediction quality (N=500) | EVA-Policy v1 | **ADE 7.02 px** @256² vs. copy-first 16.53 / mean-disp 16.31 / mean-abs 24.98 floors |
 | Outcome critic (val 174 pairs) | RoboReward-8B + LoRA | success clips 4.95/5, mismatched instruction 1.16/5, strictly monotone over truncation levels |
 
@@ -83,6 +86,16 @@ CoTracker3 scene-grid tracks over real kitchen teleop (RoboSet, top + wrist came
 |---|---|
 | ![](assets/droid_grid_wrist_1.png) | ![](assets/droid_grid_wrist_2.png) |
 
+### World model: effect-conditioned prediction vs. ground truth
+
+16-step rollouts on held-out clips. Top row = ground truth, middle = model prediction, bottom (EWM only) = the sparse effect-raster control video the model is conditioned on (7 gripper keypoints as small gaussians):
+
+Effect-conditioned (EWM, PSNR 30.36):
+![](assets/wm_ewm_gt_pred_ctrl.png)
+
+Action-conditioned control arm (AWM, PSNR 29.55):
+![](assets/wm_awm_gt_pred.png)
+
 ### CALVIN ABC→D evaluation stack
 
 Left/middle: calvin_env render smoke (scene D). Right: a decoded frame from the ABC training mirror — orientation/color conventions verified against the renderer, and the gripper open/close semantics of the action stream pinned by a 58:0 self-consistency vote before any training run.
@@ -93,4 +106,4 @@ Left/middle: calvin_env render smoke (scene D). Right: a decoded frame from the 
 
 ## More
 
-Interim reports (Chinese): [morning](docs/STAGE_REPORT_2026-08-30.md) · [afternoon — attribution & data discovery](docs/STAGE_REPORT_2026-08-30_pm.md)
+Interim reports (Chinese): [08-30 am](docs/STAGE_REPORT_2026-08-30.md) · [08-30 pm — attribution & data discovery](docs/STAGE_REPORT_2026-08-30_pm.md) · [**08-31 — full results table (measured vs. targets)**](docs/STAGE_REPORT_2026-08-31.md)
