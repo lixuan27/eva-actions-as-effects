@@ -1,6 +1,6 @@
 # Actions as Effects: Learning World-Centric Representations for Robot Control
 
-**EVA (Effect-based Visual Action)** — work in progress, updated 2026-08-31 (rev 4: world-model head-to-head reproduced — effect conditioning beats action conditioning on all three metrics; effect-CFG sweep; CALVIN full protocol).
+**EVA (Effect-based Visual Action)** — work in progress, updated 2026-09-01 (rev 5: large-scale effect pretraining completed — the pretrained effect head transfers zero-shot to LIBERO with **19× lower initial effect loss**, and beats all four pre-registered degradation floors on held-out RoboSet wrist-grid clips with paired significance; cross-embodiment corpus verdicts for UR and AgileX).
 
 Raw robot actions (joint / end-effector deltas) are embodiment-specific and correlate only weakly with what actually changes in the image. EVA replaces them as the interface between policy, world model, and outcome evaluation: alongside each 16-step action chunk, the policy jointly predicts the **visual effect** of that chunk — the future 2D trajectories of 7 gripper keypoints plus a 5×5 scene grid, in both agent and wrist views. A candidate-generation loop then turns this into control: sample K paired {action, effect} candidates with temperature-scaled noise, roll each effect forward with an effect-conditioned video world model (Cosmos-Predict2.5-2B), score the imagined futures with a task-progress critic (RoboReward-8B, LoRA-adapted), and execute the best candidate.
 
@@ -29,8 +29,12 @@ flowchart LR
 | same protocol | EWM unconditional (w=0) | 22.41 — conditioning contributes +7.8 dB; the CFG sweep is a textbook inverted U peaking at w=1.5 |
 | Effect prediction quality (N=500) | EVA-Policy v1 | **ADE 7.02 px** @256² vs. copy-first 16.53 / mean-disp 16.31 / mean-abs 24.98 floors |
 | Outcome critic (val 174 pairs) | RoboReward-8B + LoRA | success clips 4.95/5, mismatched instruction 1.16/5, strictly monotone over truncation levels |
+| **Effect pretraining transfer** (LIBERO fine-tune, step 0) | pretrained effect head (four-corpus mixture, **zero** LIBERO data seen) | effect loss **0.067 vs 1.273** cold-start — **19× lower**, direct evidence the effect space is shared across corpora |
+| **Held-out effect prediction vs. pre-registered floors** (RoboSet wrist grid, 2,000 windows) | pretrained model (30K steps) | **ADE 34.6 px / direction-consistency 0.148** vs. best floors 43.3 px / 0.070 — beats all four floors incl. the cross-embodiment DROID-flow floor, paired bootstrap significant on both criteria |
+| LIBERO-PRO, **official 20-cell protocol** (vs. π0.5 published 0.533) | EVA-Policy v1 | 0.504 over 16/20 cells; the Env-dimension 4 cells are being evaluated now (official init states regenerated & verified) |
+| LIBERO-Plus, EVA arm full-axis sweep | EVA-Policy v1 | interim mean 81.4% over 20 completed suites (baseline arm: 80.6) — final verdict after the v3 data-matched arm lands |
 
-Effect-conditioned world model (EWM) and action-conditioned baseline (AWM), a 15K-step strengthened policy, and DROID+EgoDex effect pretraining (30K steps, 1:2 robot:human) are training/queued. Full closed-loop reranking evaluation follows.
+The pretrain→finetune terminal arm (target: beat the original paper's full-system 98.3 on Standard LIBERO), a 6×-sample strengthened policy, and the full-data v3 recovery arm are training right now. Full closed-loop reranking (K=5, EWM + adapted critic) follows.
 
 ## Gallery
 
@@ -96,6 +100,14 @@ Effect-conditioned (EWM, PSNR 30.36):
 Action-conditioned control arm (AWM, PSNR 29.55):
 ![](assets/wm_awm_gt_pred.png)
 
+### Cross-embodiment corpus scouting — UR-5e and AgileX (RoboMIND)
+
+Where can the effect representation be tested on a **held-out embodiment**? Two corpus verdicts, decided by probe jobs before committing any download budget. UR-5e (left): a single external top camera, no calibration, and frozen proprio streams — only the 7 agent-view gripper slots are labelable, so UR serves as partial-slot pretraining data. AgileX dual-arm (middle/right): genuine `camera_left_wrist` / `camera_right_wrist` streams whose border-motion ≈ center-motion confirms ego-motion — wrist-grid effect labels are feasible **calibration-free**, making AgileX the held-out-embodiment evaluation corpus (10 smallest tasks, 46 GB, double sha256-verified; the full 2.97 TB subset deliberately not fetched):
+
+| UR-5e: the only camera (external top) | AgileX: left wrist camera | AgileX: front camera |
+|---|---|---|
+| ![](assets/ur_top_t120.png) | ![](assets/agilex_left_wrist.png) | ![](assets/agilex_front.png) |
+
 ### CALVIN ABC→D evaluation stack
 
 Left/middle: calvin_env render smoke (scene D). Right: a decoded frame from the ABC training mirror — orientation/color conventions verified against the renderer, and the gripper open/close semantics of the action stream pinned by a 58:0 self-consistency vote before any training run.
@@ -106,4 +118,4 @@ Left/middle: calvin_env render smoke (scene D). Right: a decoded frame from the 
 
 ## More
 
-Interim reports (Chinese): [08-30 am](docs/STAGE_REPORT_2026-08-30.md) · [08-30 pm — attribution & data discovery](docs/STAGE_REPORT_2026-08-30_pm.md) · [**08-31 — full results table (measured vs. targets)**](docs/STAGE_REPORT_2026-08-31.md)
+Interim reports (Chinese): [08-30 am](docs/STAGE_REPORT_2026-08-30.md) · [08-30 pm — attribution & data discovery](docs/STAGE_REPORT_2026-08-30_pm.md) · [08-31 — full results table](docs/STAGE_REPORT_2026-08-31.md) · [**09-01 — pretraining lands: 19× transfer, held-out floors beaten, cross-embodiment corpus verdicts**](docs/STAGE_REPORT_2026-09-01.md)
