@@ -38,10 +38,8 @@ flowchart LR
 | Held-out embodiment (AgileX dual-arm, never seen) | pretrained effect head, zero-shot | **FAIL** — 51.6 px vs copy-first floor 24.9 px: effect prediction does not transfer zero-shot to an unseen embodiment at this corpus breadth; RH20T (flexiv/UR5/KUKA, fully calibrated wrist cameras) and EgoDex ego grids are being labeled to test whether transfer emerges with breadth + canonical time normalization |
 | **Effect pretraining transfer** (LIBERO fine-tune, step 0) | pretrained effect head (four-corpus mixture, **zero** LIBERO data seen) | effect loss **0.067 vs 1.273** cold-start — **19× lower**, direct evidence the effect space is shared across corpora |
 | **Held-out effect prediction vs. pre-registered floors** (RoboSet wrist grid, 2,000 windows) | pretrained model (30K steps) | **ADE 34.6 px / direction-consistency 0.148** vs. best floors 43.3 px / 0.070 — beats all four floors incl. the cross-embodiment DROID-flow floor, paired bootstrap significant on both criteria |
-| LIBERO-PRO, **official 20-cell protocol** (vs. π0.5 published 0.533) | EVA-Policy v1 | 0.504 over 16/20 cells; the Env-dimension 4 cells are being evaluated now (official init states regenerated & verified) |
-| LIBERO-Plus, EVA arm full-axis sweep | EVA-Policy v1 | interim mean 81.4% over 20 completed suites (baseline arm: 80.6) — final verdict after the v3 data-matched arm lands |
 
-The pretrain→finetune terminal arm (target: beat the original paper's full-system 98.3 on Standard LIBERO), a 6×-sample strengthened policy, and the full-data v3 recovery arm are training right now. Full closed-loop reranking (K=5, EWM + adapted critic) follows.
+Training/evaluating now: the self-forced joint world model (CWM-SF: effect readout head + self-forcing curriculum + predict-then-condition inference, pre-registered R1–R5), a 15K step-matched pretrain→finetune arm, a libero_90 co-training arm (v4) aimed at the PRO Pos/Env cells, RH20T (flexiv/UR5/KUKA) and EgoDex ego-grid effect labels for the held-out-embodiment test, and the first runs on new PRO-difficulty battlegrounds (LIBERO-X five-level, RoboTwin 2.0 dual-arm, VLABench). Closed-loop candidate selection will use the joint model plus an effect-consensus score (policy-predicted vs world-model-predicted effect agreement) alongside the adapted critic.
 
 ## Gallery
 
