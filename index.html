@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actions as Motion Effects</title><style>
+:root{--fg:#16181d;--mut:#5d646e;--line:#e3e6ea;--bg:#fbfbfc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.5}
+header{max-width:1180px;margin:0 auto;padding:44px 22px 10px}
+h1{font-size:26px;font-weight:650;letter-spacing:-.01em;margin:0 0 6px}
+header p{margin:0;color:var(--mut);font-size:15px}
+main{max-width:1180px;margin:0 auto;padding:8px 22px 70px}
+h2{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);
+ margin:38px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.note{color:var(--mut);font-size:14px;margin:0 0 16px}
+.grid{display:grid;gap:20px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g1{grid-template-columns:1fr}
+figure{margin:0}
+video,img.anim{width:100%;display:block;border-radius:7px;background:#000;border:1px solid var(--line)}
+img.still{width:100%;display:block;border-radius:7px;border:1px solid var(--line)}
+figcaption{margin-top:7px;font-size:13px;color:var(--mut)}
+figcaption b{color:var(--fg);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 22px 60px;color:var(--mut);font-size:13px}
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Actions as Motion Effects</h1>
+<p>An action is represented by the motion it is expected to produce in the observed image. The policy, the world model and the outcome critic share that one language.</p></header><main>
+<h2>Policy rollouts</h2><p class="note">Successful episodes from the effect head policy, two tasks from each of the four standard suites.</p><div class="grid g4">
+<figure><video src="videos/r1_libero_10.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-10</b><br>pick up the book and place it in the back compartment of the</figcaption></figure>
+<figure><video src="videos/r2_libero_10.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-10</b><br>put both the cream cheese box and the butter in the basket</figcaption></figure>
+<figure><video src="videos/r3_libero_goal.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-Goal</b><br>open the middle drawer of the cabinet</figcaption></figure>
+<figure><video src="videos/r4_libero_goal.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-Goal</b><br>put the bowl on the stove</figcaption></figure>
+<figure><video src="videos/r5_libero_object.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-Object</b><br>pick up the alphabet soup and place it in the basket</figcaption></figure>
+<figure><video src="videos/r6_libero_object.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-Object</b><br>pick up the ketchup and place it in the basket</figcaption></figure>
+<figure><video src="videos/r7_libero_spatial.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-Spatial</b><br>pick up the black bowl between the plate and the ramekin and</figcaption></figure>
+<figure><video src="videos/r8_libero_spatial.mp4" muted loop autoplay playsinline controls preload="metadata"></video><figcaption><b>LIBERO-Spatial</b><br>pick up the black bowl next to the plate and place it on the</figcaption></figure>
+</div>
+<h2>World model prediction</h2><p class="note">Cosmos 2.5 rolls out sixteen frames from one observed frame. Each strip shows the ground truth beside the same model conditioned on the raw action, on the motion effect, and on both channels together.</p><div class="grid g1">
+<figure><img class="anim" src="webp/wm_1.webp" alt="Turn on the stove and put the moka pot on it"><figcaption>Turn on the stove and put the moka pot on it</figcaption></figure>
+<figure><img class="anim" src="webp/wm_2.webp" alt="Put both moka pots on the stove"><figcaption>Put both moka pots on the stove</figcaption></figure>
+<figure><img class="anim" src="webp/wm_3.webp" alt="Put the white mug on the left plate and the yellow mug on the right plate"><figcaption>Put the white mug on the left plate and the yellow mug on the right plate</figcaption></figure>
+<figure><img class="anim" src="webp/wm_4.webp" alt="Put the bowl on the plate"><figcaption>Put the bowl on the plate</figcaption></figure>
+</div>
+<h2>Motion effect labels and predictions</h2><p class="note">Ground truth in green, prediction in red, query point in yellow.</p><div class="grid g4">
+<figure><img class="still" src="assets/effect_pred_agent_0.png" alt="Agent view, gripper keypoints"><figcaption>Agent view, gripper keypoints</figcaption></figure>
+<figure><img class="still" src="assets/effect_pred_agent_1.png" alt="Agent view, gripper keypoints"><figcaption>Agent view, gripper keypoints</figcaption></figure>
+<figure><img class="still" src="assets/effect_pred_wrist_gripper_1.png" alt="Wrist view, gripper keypoints"><figcaption>Wrist view, gripper keypoints</figcaption></figure>
+<figure><img class="still" src="assets/effect_pred_wrist_grid_1.png" alt="Wrist view, scene grid"><figcaption>Wrist view, scene grid</figcaption></figure>
+</div>
+</main><footer>Lixuan He. Rollouts come from the current policy checkpoint, and the world model strips come from the twenty five thousand step arms read on held-out clips.</footer></body></html>
